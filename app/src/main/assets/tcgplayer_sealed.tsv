@@ -1,4 +1,4 @@
-# TCGplayer sealed Pokémon products (from tcgcsv.com), 2026-12-07
+# TCGplayer sealed Pokémon products (from tcgcsv.com), 2026-12-14
 # productId	groupId	set	name
 266002	2374	Miscellaneous Cards & Products	10th Movie Commemoration Set
 266001	2374	Miscellaneous Cards & Products	11th Movie Commemoration Set
@@ -357,6 +357,7 @@
 662758	2374	Miscellaneous Cards & Products	Blaziken ex Special Collection
 575897	2374	Miscellaneous Cards & Products	Bloodmoon Ursaluna ex Box
 609597	23237	Scarlet & Violet 151	Blooming Waters Premium Collection
+737883	23237	Scarlet & Violet 151	Blooming Waters Premium Collection Case
 262968	2374	Miscellaneous Cards & Products	Boltund V Box
 268069	2374	Miscellaneous Cards & Products	Boltund V Showcase
 542057	2282	World Championship Decks	Boss's Orders - 2023 (Tord Reklev)
@@ -455,7 +456,6 @@
 242809	2867	Celebrations	Celebrations Collection [Dark Sylveon V]
 242807	2867	Celebrations	Celebrations Collection [Dragapult Prime]
 242808	2867	Celebrations	Celebrations Collection [Lance's Charizard V]
-244726	2867	Celebrations	Celebrations Collection [Pikachu V-UNION]
 455796	2867	Celebrations	Celebrations Collection Case
 251880	2867	Celebrations	Celebrations Collection Case [Dragapult Prime]
 244727	2867	Celebrations	Celebrations Collector Chest
@@ -473,6 +473,8 @@
 242816	2867	Celebrations	Celebrations Mini Tin [Sinnoh]
 242817	2867	Celebrations	Celebrations Mini Tin [Unova]
 242812	2867	Celebrations	Celebrations Mini Tin Display
+244726	2867	Celebrations	Celebrations Pikachu V-Union Collection
+737917	2867	Celebrations	Celebrations Pikachu V-Union Collection Case
 251199	2867	Celebrations	Celebrations Pokemon Center Elite Trainer Box (Exclusive)
 261802	2867	Celebrations	Celebrations Pokemon Center Elite Trainer Box Case (Exclusive)
 245139	2867	Celebrations	Celebrations Premium Figure Collection [Pikachu VMAX]
@@ -630,7 +632,6 @@
 636312	2374	Miscellaneous Cards & Products	Costco Pokemon Collector 3-Pack: Crown Zenith ETB + Paldea Legends Tins
 256408	2374	Miscellaneous Cards & Products	Costco Pokemon Collector 3-Pack: Eevee Treasure Chest + 2 Poke Ball Tins
 587750	2374	Miscellaneous Cards & Products	Costco Pokemon Collector 3-Pack: Scarlet & Violet 151 ETB + Paldea Legends Tins
-610741	2374	Miscellaneous Cards & Products	Costco Pokemon Evolving Skies Elite Trainer Box and Tin
 735151	2374	Miscellaneous Cards & Products	Costco Pokemon Perfect Order 2-Pack Elite Trainer Box and Booster Bundle
 650885	2374	Miscellaneous Cards & Products	Costco Pokemon Pokemon Holiday Calendar and Great Ball Bundle
 636740	2374	Miscellaneous Cards & Products	Costco Pokemon Prismatic Evolutions 2-Pack Trainer Box and Booster Bundle
@@ -638,6 +639,18 @@
 587746	2374	Miscellaneous Cards & Products	Costco Pokemon Scarlet & Violet 151 Mini Tin 5-pack (Meowth)
 594729	2374	Miscellaneous Cards & Products	Costco Pokemon Scarlet & Violet Paldean Fates Mini Tin 5-pack
 650397	2374	Miscellaneous Cards & Products	Costco Pokemon Surging Sparks 2-Pack Trainer Box and Booster Bundle
+738008	2374	Miscellaneous Cards & Products	Costco Pokemon TCG 2-Pack: Evolving Skies Elite Trainer Box (Jolteon, Flareon, Umbreon & Leafeon) + Flareon V Tin
+738007	2374	Miscellaneous Cards & Products	Costco Pokemon TCG 2-Pack: Evolving Skies Elite Trainer Box (Jolteon, Flareon, Umbreon & Leafeon) + Galarian Slowbro V Tin
+738010	2374	Miscellaneous Cards & Products	Costco Pokemon TCG 2-Pack: Evolving Skies Elite Trainer Box (Jolteon, Flareon, Umbreon & Leafeon) + Jolteon V Tin
+738009	2374	Miscellaneous Cards & Products	Costco Pokemon TCG 2-Pack: Evolving Skies Elite Trainer Box (Jolteon, Flareon, Umbreon & Leafeon) + Lucario V Tin
+738012	2374	Miscellaneous Cards & Products	Costco Pokemon TCG 2-Pack: Evolving Skies Elite Trainer Box (Jolteon, Flareon, Umbreon & Leafeon) + Mew V Tin
+738011	2374	Miscellaneous Cards & Products	Costco Pokemon TCG 2-Pack: Evolving Skies Elite Trainer Box (Jolteon, Flareon, Umbreon & Leafeon) + Vaporeon V Tin
+738000	2374	Miscellaneous Cards & Products	Costco Pokemon TCG 2-Pack: Evolving Skies Elite Trainer Box (Vaporeon, Espeon, Glaceon & Sylveon) + Flareon V Tin
+737995	2374	Miscellaneous Cards & Products	Costco Pokemon TCG 2-Pack: Evolving Skies Elite Trainer Box (Vaporeon, Espeon, Glaceon & Sylveon) + Galarian Slowbro V Tin
+737997	2374	Miscellaneous Cards & Products	Costco Pokemon TCG 2-Pack: Evolving Skies Elite Trainer Box (Vaporeon, Espeon, Glaceon & Sylveon) + Jolteon V Tin
+737998	2374	Miscellaneous Cards & Products	Costco Pokemon TCG 2-Pack: Evolving Skies Elite Trainer Box (Vaporeon, Espeon, Glaceon & Sylveon) + Lucario V Tin
+737999	2374	Miscellaneous Cards & Products	Costco Pokemon TCG 2-Pack: Evolving Skies Elite Trainer Box (Vaporeon, Espeon, Glaceon & Sylveon) + Mew V Tin
+737996	2374	Miscellaneous Cards & Products	Costco Pokemon TCG 2-Pack: Evolving Skies Elite Trainer Box (Vaporeon, Espeon, Glaceon & Sylveon) + Vaporeon V Tin
 653892	2374	Miscellaneous Cards & Products	Costco Prismatic Evolutions 8-Pack Mini Tins
 692583	23237	Scarlet & Violet 151	Costco Scarlet & Violet 151 Zapdos ex & Alakazam ex Bundle
 690507	2282	World Championship Decks	Counter Catcher - 2025 (Jose Cruz Galindo-Resendiz)
@@ -1768,8 +1781,8 @@
 476141	22880	Prize Pack Series Cards	Lightning Energy (Prize Pack Series 1)
 492720	22880	Prize Pack Series Cards	Lightning Energy (Prize Pack Series 2)
 537920	22880	Prize Pack Series Cards	Lightning Energy (Prize Pack Series 3) (Cosmos Holo)
-530139	1840	Deck Exclusives	Lightning Energy (Ruby & Sapphire)
 127502	1539	League & Championship Cards	Lightning Energy (WotC 2002 League Promo)
+530139	1840	Deck Exclusives	Lightning Energy - 109/109 (2004) (No E-Reader) (EX Ruby & Sapphire)
 477775	2282	World Championship Decks	Lightning Energy - 2006 (Jason Klaczynski)
 479701	2282	World Championship Decks	Lightning Energy - 2007 (Jun Hasebe)
 479702	2282	World Championship Decks	Lightning Energy - 2007 (Tom Roos)
@@ -2393,7 +2406,6 @@
 486245	1382	Plasma Freeze	Plasma Freeze Theme Deck - "Psy Crusher" [Leafeon]
 98527	1413	Plasma Storm	Plasma Storm Booster Box
 98526	1413	Plasma Storm	Plasma Storm Booster Pack
-276601	1413	Plasma Storm	Plasma Storm Sleeved Booster Pack Art Bundle [Set of 4]
 98592	1406	Platinum	Platinum Booster Box
 98591	1406	Platinum	Platinum Booster Pack
 229173	1406	Platinum	Platinum Theme Deck - "Flourish"
@@ -2610,7 +2622,6 @@
 98630	1385	Noble Victories	Prime Challenge Box [Machamp]
 98629	1385	Noble Victories	Prime Challenge Box [Umbreon]
 98631	1385	Noble Victories	Prime Challenge Box [Yanmega]
-635011	23821	Prismatic Evolutions	Prismatic Evolution Booster Bundle Display Case
 609716	23821	Prismatic Evolutions	Prismatic Evolutions 2-Pack Blister [Eevee]
 620024	23821	Prismatic Evolutions	Prismatic Evolutions 2-Pack Blister Case
 606881	23821	Prismatic Evolutions	Prismatic Evolutions Accessory Pouch Special Collection
@@ -2619,8 +2630,8 @@
 598488	23821	Prismatic Evolutions	Prismatic Evolutions Binder Collection Case
 600518	23821	Prismatic Evolutions	Prismatic Evolutions Booster Bundle
 678555	23821	Prismatic Evolutions	Prismatic Evolutions Booster Bundle + Surprise Box Bundle (Sam's Club)
-615027	23821	Prismatic Evolutions	Prismatic Evolutions Booster Bundle Case
 610317	23821	Prismatic Evolutions	Prismatic Evolutions Booster Bundle Display
+615027	23821	Prismatic Evolutions	Prismatic Evolutions Booster Bundle Display Case
 593294	23821	Prismatic Evolutions	Prismatic Evolutions Booster Pack
 617823	23821	Prismatic Evolutions	Prismatic Evolutions Booster Pack Art Bundle [Set of 4]
 593355	23821	Prismatic Evolutions	Prismatic Evolutions Elite Trainer Box
@@ -2645,7 +2656,6 @@
 598486	23821	Prismatic Evolutions	Prismatic Evolutions Poster Collection Case
 650799	23821	Prismatic Evolutions	Prismatic Evolutions Premium Figure Collection
 650804	23821	Prismatic Evolutions	Prismatic Evolutions Premium Figure Collection Case
-617807	23821	Prismatic Evolutions	Prismatic Evolutions Sleeved Booster Pack Art Bundle [Set of 4]
 622770	23821	Prismatic Evolutions	Prismatic Evolutions Super-Premium Collection
 638058	23821	Prismatic Evolutions	Prismatic Evolutions Super-Premium Collection Case
 593466	23821	Prismatic Evolutions	Prismatic Evolutions Surprise Box
@@ -2874,10 +2884,9 @@
 103462	1576	XY - Ancient Origins	Shiny Rayquaza EX Box
 152598	2071	SM - Crimson Invasion	Shiny Silvally GX Box
 137872	1919	SM - Guardians Rising	Shiny Tapu Koko GX Box
-553007	23529	Shrouded Fable	Shrouded Fable 3 Pack Blister [Pecharunt]
-665643	23529	Shrouded Fable	Shrouded Fable 3 Pack Blister Case
+553007	23529	Shrouded Fable	Shrouded Fable 3-Pack Blister [Pecharunt]
+665643	23529	Shrouded Fable	Shrouded Fable 3-Pack Blister Case
 553031	23529	Shrouded Fable	Shrouded Fable Booster Bundle
-635736	23529	Shrouded Fable	Shrouded Fable Booster Bundle Case
 618355	23529	Shrouded Fable	Shrouded Fable Booster Bundle Display
 635485	23529	Shrouded Fable	Shrouded Fable Booster Bundle Display Case
 552997	23529	Shrouded Fable	Shrouded Fable Booster Pack
@@ -2890,6 +2899,7 @@
 553010	23529	Shrouded Fable	Shrouded Fable Mini Tin (Zoroark)
 553009	23529	Shrouded Fable	Shrouded Fable Mini Tin [Set of 5]
 553008	23529	Shrouded Fable	Shrouded Fable Mini Tin Display
+737873	23529	Shrouded Fable	Shrouded Fable Mini Tin Display Case
 552998	23529	Shrouded Fable	Shrouded Fable Pokemon Center Elite Trainer Box (Exclusive)
 553102	23529	Shrouded Fable	Shrouded Fable Pokemon Center Elite Trainer Box (Exclusive) Case
 553075	23529	Shrouded Fable	Shrouded Fable Special Illustration Collection Case
@@ -3315,6 +3325,7 @@
 191886	2464	SM - Unified Minds	Unified Minds Single Pack Blister [Pikachu]
 191887	2464	SM - Unified Minds	Unified Minds Single Pack Blister [Sudowoodo]
 656716	2464	SM - Unified Minds	Unified Minds Sleeved Booster Case
+738013	2464	SM - Unified Minds	Unified Minds Sleeved Booster Pack
 276586	2464	SM - Unified Minds	Unified Minds Sleeved Booster Pack Art Bundle [Set of 4]
 191889	2464	SM - Unified Minds	Unified Minds Theme Deck - "Laser Focus" [Necrozma]
 191888	2464	SM - Unified Minds	Unified Minds Theme Deck - "Soaring Storm" [Dragonite]
@@ -3470,7 +3481,7 @@
 537923	22880	Prize Pack Series Cards	Water Energy (Prize Pack Series 3) (Cosmos Holo)
 725355	1840	Deck Exclusives	Water Energy (Unnumbered) (No E Reader)
 127505	1539	League & Championship Cards	Water Energy (WotC 2002 League Promo)
-725353	1840	Deck Exclusives	Water Energy - 106/109 (2005 No E Reader)
+725353	1840	Deck Exclusives	Water Energy - 106/109 (2005) (No E-Reader) (EX Ruby & Sapphire)
 477596	2282	World Championship Decks	Water Energy - 2005 (Michael Gonzalez)
 477979	2282	World Championship Decks	Water Energy - 2006 (Hiroki Yano)
 477980	2282	World Championship Decks	Water Energy - 2006 (Jimmy Ballard)
