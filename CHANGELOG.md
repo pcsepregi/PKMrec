@@ -6,6 +6,12 @@ Release notes shown in the app's update dialog are taken from the matching secti
 
 - Enable R8 code shrinking for a smaller APK.
 
+## 2.7.1
+
+Japanese cards: the set code is read again, so "065/078" no longer lists every Japanese set with that number.
+- The boxed regulation mark and set code ("J", "M7") and the rarity are often read as separate text blocks next to the number; they are now taken from the same row.
+- The Pokédex number under the picture is also read when the kanji before it come out as stray letters ("…NO.0443").
+
 ## 2.7.0
 
 Japanese cards in Felismerés.

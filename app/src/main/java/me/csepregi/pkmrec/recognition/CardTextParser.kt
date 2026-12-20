@@ -144,6 +144,9 @@ object CardTextParser {
     /** The national Pokédex number under the picture: "NO.0443" (Japanese), "NO. 0443" (English). */
     private val DEX_NUMBER = Regex("""(?<![A-Z])N[O0]\s*[.,]\s*(\d{3,4})(?!\d)""", RegexOption.IGNORE_CASE)
 
+    /** The Japanese form glued to the kanji before it, which OCR reads as stray letters ("EENO.0443"): four digits. */
+    private val DEX_NUMBER_GLUED = Regex("""N[O0]\s*[.,]\s*(\d{4})(?!\d)""", RegexOption.IGNORE_CASE)
+
     /** Highest national Pokédex number accepted (with room for new Pokémon). */
     private const val MAX_DEX_NUMBER = 1200
 
@@ -200,7 +203,9 @@ object CardTextParser {
 
     /** The national Pokédex number printed under the picture ("NO.0443"), if read. */
     internal fun dexNumber(lines: List<OcrLine>): Int? =
-        lines.firstNotNullOfOrNull { line -> DEX_NUMBER.find(line.text)?.groupValues?.get(1)?.toInt()?.takeIf { it in 1..MAX_DEX_NUMBER } }
+        lines.firstNotNullOfOrNull { line ->
+            (DEX_NUMBER.find(line.text) ?: DEX_NUMBER_GLUED.find(line.text))?.groupValues?.get(1)?.toInt()?.takeIf { it in 1..MAX_DEX_NUMBER }
+        }
 
     /** The year on the copyright line ("©2016 Pokémon"), the earliest if several were read; null if none. */
     internal fun copyrightYear(lines: List<OcrLine>): Int? =
@@ -246,7 +251,7 @@ object CardTextParser {
             // ("041/132"); "41/132" next to a set code is a partial read of e.g. "141/132".
             if (code != null && isTruncated(number, total)) continue
             if (code == null && "EN" !in tokens) {
-                val japanese = japaneseReading(tokens, index, rawNumber, number, total, gluedRarity != null)
+                val japanese = japaneseReading(tokens, index, rawNumber, number, total, gluedRarity != null, line, allLines)
                 if (japanese != null) {
                     if (japanese.setCode != null && isTruncated(number, total)) continue
                     return japanese
@@ -297,16 +302,47 @@ object CardTextParser {
         number: String,
         total: String,
         rarityGlued: Boolean,
+        line: OcrLine,
+        allLines: List<Pair<OcrLine, List<String>>>,
     ): CardReading? {
         if (number.any { it.isLetter() } || total.any { it.isLetter() }) return null
-        val rarity = rarityGlued || tokens.getOrNull(index + 1)?.let { it in JAPANESE_RARITIES } == true
-        val before = tokens.getOrNull(index - 1)?.takeIf { JAPANESE_CODE.matches(it) && it.any { c -> c.isLetter() } }
+        // The boxed mark and code ("J", "M7") and the rarity are often read as text blocks of their own.
+        val neighbours = sameRow(line, allLines)
+        val rarity = rarityGlued || tokens.getOrNull(index + 1)?.let { it in JAPANESE_RARITIES } == true ||
+            (index == tokens.size - 1 && neighbours.any { (other, t) -> other.left >= line.right - line.height && t.firstOrNull() in JAPANESE_RARITIES })
+        val before = tokens.getOrNull(index - 1)?.takeIf { isJapaneseCode(it) }
         val glued = rawNumber.dropLast(number.length).takeIf { rarity && rawNumber.endsWith(number) && JAPANESE_CODE.matches(it) }
-        val code = before ?: glued
+        // Only directly before the number: the nearest block to the left that ends in a code.
+        val left = if (index == 0) {
+            neighbours.filter { (other, t) -> other.right <= line.left + line.height && t.isNotEmpty() }
+                .maxByOrNull { (other, _) -> other.right }
+                ?.second
+        } else {
+            null
+        }
+        val leftCode = left?.lastOrNull()?.takeIf { isJapaneseCode(it) }
+        val code = before ?: glued ?: leftCode
         if (!rarity && code == null) return null
-        val markToken = if (before != null) tokens.getOrNull(index - 2) else tokens.getOrNull(index - 1)
+        val markToken = when {
+            before != null -> tokens.getOrNull(index - 2)
+            leftCode != null -> left.getOrNull(left.size - 2)
+                ?: neighbours.filter { (other, t) -> other.right <= line.left && t.size == 1 && t[0] != leftCode }
+                    .map { it.second[0] }.firstOrNull { REGULATION_MARK.matches(it) }
+            else -> tokens.getOrNull(index - 1)
+        }
         val mark = markToken?.takeIf { REGULATION_MARK.matches(it) }?.first()
         return CardReading(code, number, total, mark, japanese = true)
+    }
+
+    private fun isJapaneseCode(token: String) = JAPANESE_CODE.matches(token) && token.any { it.isDigit() }
+
+    /** Other lines on the same row as [line] (their middles within one line height). */
+    private fun sameRow(line: OcrLine, allLines: List<Pair<OcrLine, List<String>>>): List<Pair<OcrLine, List<String>>> {
+        val middle = (line.top + line.bottom) / 2
+        val tolerance = line.height.coerceAtLeast(10)
+        return allLines.filter { (other, _) ->
+            other !== line && other.fromStrip == line.fromStrip && abs((other.top + other.bottom) / 2 - middle) <= tolerance
+        }
     }
 
     /**

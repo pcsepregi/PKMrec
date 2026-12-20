@@ -331,4 +331,36 @@ class CardTextParserTest {
         assertEquals(25, CardTextParser.dexNumber(listOf(line("NO. 0025 Mouse Pokémon HT: 1'04\"", 500))))
         assertNull(CardTextParser.dexNumber(listOf(line("CASINO.123", 500))))
     }
+
+    @Test
+    fun `Japanese mark, code and rarity read as separate blocks`() {
+        val r = CardTextParser.parse(
+            listOf(
+                OcrLine("J", 930, 950, left = 100, right = 115),
+                OcrLine("M7", 930, 950, left = 125, right = 160),
+                OcrLine("065/078", 930, 950, left = 170, right = 260),
+                OcrLine("C", 930, 950, left = 266, right = 276),
+            ),
+            height,
+        )!!
+        assertEquals(true, r.japanese)
+        assertEquals("M7", r.setCode)
+        assertEquals("065", r.number)
+        assertEquals('J', r.regulationMark)
+    }
+
+    @Test
+    fun `a code block far above the number is not taken`() {
+        val r = CardTextParser.parse(
+            listOf(OcrLine("M7", 700, 720, left = 125, right = 160), OcrLine("065/078 C", 930, 950, left = 170, right = 280)),
+            height,
+        )!!
+        assertNull(r.setCode)
+        assertEquals(true, r.japanese)
+    }
+
+    @Test
+    fun `the Pokédex number glued to kanji read as letters`() {
+        assertEquals(443, CardTextParser.dexNumber(listOf(line("EEENO.0443 YKY 0.7m", 500))))
+    }
 }
