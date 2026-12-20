@@ -26,6 +26,9 @@ data class OcrLine(
  * @property regulationMark e.g. 'G'; null if not read
  * @property name card name from the top of the card, if read
  * @property year copyright year from the bottom line, if read (cards before 2023 have no printed set code)
+ * @property japanese the bottom line looks like a Japanese card's ("J M7 065/078 C": no "EN", a code
+ *   such as "M7" or "SV8a" before the number, a rarity such as "C" or "SAR" after it)
+ * @property dexNumber national Pokédex number printed under the picture ("NO.0443"), if read
  */
 data class CardReading(
     val setCode: String?,
@@ -34,6 +37,8 @@ data class CardReading(
     val regulationMark: Char? = null,
     val name: String? = null,
     val year: Int? = null,
+    val japanese: Boolean = false,
+    val dexNumber: Int? = null,
 ) {
     /** Identity used to decide whether consecutive frames agree (the name is not part of it). */
     val key: String get() = "${setCode.orEmpty()}|$number|${total.orEmpty()}"
@@ -41,10 +46,10 @@ data class CardReading(
     /** Only the name was read (a card on a table photo whose number was unreadable). */
     val isNameOnly: Boolean get() = number.isEmpty()
 
-    /** Human-readable form, e.g. "PAL 123/193" or "SVP 045"; the name when only that was read. */
+    /** Human-readable form, e.g. "PAL 123/193", "SVP 045" or "JP M7 065/078"; the name when only that was read. */
     val display: String
         get() = if (isNameOnly) listOfNotNull(name, setCode?.let { "($it)" }).joinToString(" ")
-        else listOfNotNull(setCode, if (total != null) "$number/$total" else number).joinToString(" ")
+        else listOfNotNull(if (japanese) "JP" else null, setCode, if (total != null) "$number/$total" else number).joinToString(" ")
 }
 
 /**
@@ -121,6 +126,27 @@ object CardTextParser {
     /** Lines that only trainer and energy cards print; their names are not Pokémon names. */
     private val NOT_POKEMON_CARD = Regex("""^(TRAINER|ITEM|SUPPORTER|STADIUM|POKÉMON TOOL|(SPECIAL\s+)?ENERGY)\b""", RegexOption.IGNORE_CASE)
 
+    /**
+     * A Japanese set code printed in a box before the number: "M7", "SV8a", "SV1S", "S12a", "SM12a", "XY10"
+     * (uppercased here). One stray letter in front (the regulation mark glued to it, "JM7") is allowed;
+     * the lookup matches codes loosely.
+     */
+    private val JAPANESE_CODE = Regex("""^[A-Z]{1,4}\d{1,2}[A-Z]?$""")
+
+    /** Rarities printed after the number on Japanese cards ("065/078 C", "201/165 SAR"). */
+    internal val JAPANESE_RARITIES = setOf(
+        "C", "U", "R", "RR", "RRR", "TR", "AR", "SR", "SAR", "UR", "HR", "CHR", "CSR", "SSR", "ACE", "MA", "MUR", "BWR", "PR", "K", "A", "S",
+    )
+
+    /** A total with the rarity glued to it: "078C", "165SAR". */
+    private val TOTAL_WITH_RARITY = Regex("""^(\d{3})([A-Z]{1,3})$""")
+
+    /** The national Pokédex number under the picture: "NO.0443" (Japanese), "NO. 0443" (English). */
+    private val DEX_NUMBER = Regex("""(?<![A-Z])N[O0]\s*[.,]\s*(\d{3,4})(?!\d)""", RegexOption.IGNORE_CASE)
+
+    /** Highest national Pokédex number accepted (with room for new Pokémon). */
+    private const val MAX_DEX_NUMBER = 1200
+
     /** A year such as "2017" from the copyright line, not a number with a lost slash. */
     private val YEAR = Regex("""^(19|20)\d\d$""")
 
@@ -167,8 +193,14 @@ object CardTextParser {
         val (numberLine, reading) = candidates.maxBy { (line, r) ->
             (if (line.top > middle) 2 else 0) + (if (r.setCode != null) 1 else 0)
         }
-        return ParsedCard(reading.copy(name = findName(lines, names), year = copyrightYear(lines)), numberLine)
+        // Japanese names are not readable by the Latin OCR: what it reads there is no name.
+        val name = if (reading.japanese) null else findName(lines, names)
+        return ParsedCard(reading.copy(name = name, year = copyrightYear(lines), dexNumber = dexNumber(lines)), numberLine)
     }
+
+    /** The national Pokédex number printed under the picture ("NO.0443"), if read. */
+    internal fun dexNumber(lines: List<OcrLine>): Int? =
+        lines.firstNotNullOfOrNull { line -> DEX_NUMBER.find(line.text)?.groupValues?.get(1)?.toInt()?.takeIf { it in 1..MAX_DEX_NUMBER } }
 
     /** The year on the copyright line ("©2016 Pokémon"), the earliest if several were read; null if none. */
     internal fun copyrightYear(lines: List<OcrLine>): Int? =
@@ -198,11 +230,14 @@ object CardTextParser {
         for ((index, token) in tokens.withIndex()) {
             val slash = token.indexOf('/')
             if (slash <= 0 || slash == token.length - 1) continue
-            val total = normalizeNumberPart(token.substring(slash + 1)) ?: continue
+            val rawTotal = token.substring(slash + 1)
+            val gluedRarity = TOTAL_WITH_RARITY.matchEntire(rawTotal)?.takeIf { it.groupValues[2] in JAPANESE_RARITIES }
+            val total = normalizeNumberPart(gluedRarity?.groupValues?.get(1) ?: rawTotal) ?: continue
             if (total.count { it.isDigit() } < 2) continue
-            val number = normalizeNumberPart(token.substring(0, slash))
-                ?: numberAfterSymbol(token.substring(0, slash))
-                ?: paddedNumberAtEnd(token.substring(0, slash), total)
+            val rawNumber = token.substring(0, slash)
+            val number = normalizeNumberPart(rawNumber)
+                ?: numberAfterSymbol(rawNumber)
+                ?: paddedNumberAtEnd(rawNumber, total)
                 ?: continue
             val code = codeBeforeEn(tokens.subList(0, index), sets)
                 ?: codeBeforeEn(tokens.subList(index + 1, tokens.size), sets)
@@ -210,6 +245,13 @@ object CardTextParser {
             // Cards with a set code (Scarlet & Violet era on) always print zero-padded numbers
             // ("041/132"); "41/132" next to a set code is a partial read of e.g. "141/132".
             if (code != null && isTruncated(number, total)) continue
+            if (code == null && "EN" !in tokens) {
+                val japanese = japaneseReading(tokens, index, rawNumber, number, total, gluedRarity != null)
+                if (japanese != null) {
+                    if (japanese.setCode != null && isTruncated(number, total)) continue
+                    return japanese
+                }
+            }
             return CardReading(code?.first, number, total, code?.second)
         }
 
@@ -241,6 +283,30 @@ object CardTextParser {
             return CardReading(match.groupValues[1], number, null)
         }
         return null
+    }
+
+    /**
+     * The number at [index] read as a Japanese card's ("J M7 065/078 C"), or null if nothing marks it as one:
+     * a rarity after the number, or a Japanese set code right before it. A code glued to the number
+     * ("M7065/078") only counts together with a rarity, as English cards glue their set symbol there.
+     */
+    private fun japaneseReading(
+        tokens: List<String>,
+        index: Int,
+        rawNumber: String,
+        number: String,
+        total: String,
+        rarityGlued: Boolean,
+    ): CardReading? {
+        if (number.any { it.isLetter() } || total.any { it.isLetter() }) return null
+        val rarity = rarityGlued || tokens.getOrNull(index + 1)?.let { it in JAPANESE_RARITIES } == true
+        val before = tokens.getOrNull(index - 1)?.takeIf { JAPANESE_CODE.matches(it) && it.any { c -> c.isLetter() } }
+        val glued = rawNumber.dropLast(number.length).takeIf { rarity && rawNumber.endsWith(number) && JAPANESE_CODE.matches(it) }
+        val code = before ?: glued
+        if (!rarity && code == null) return null
+        val markToken = if (before != null) tokens.getOrNull(index - 2) else tokens.getOrNull(index - 1)
+        val mark = markToken?.takeIf { REGULATION_MARK.matches(it) }?.first()
+        return CardReading(code, number, total, mark, japanese = true)
     }
 
     /**

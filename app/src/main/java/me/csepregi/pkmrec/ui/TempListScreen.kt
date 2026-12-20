@@ -207,6 +207,7 @@ private fun ItemRow(item: TempListItem, adder: TempListAddState, onAdd: () -> Un
                     Text(item.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Text(item.expansionName + (item.expansionCode?.let { " ($it)" } ?: ""), style = MaterialTheme.typography.bodyMedium)
                     Text(numberAndRarity(card), style = MaterialTheme.typography.bodyMedium)
+                    if (card.japanese) JapaneseLabel()
                     Text(
                         item.variantName + if (item.energyTypes.isEmpty()) "" else " · " + item.energyTypes.joinToString(", "),
                         style = MaterialTheme.typography.bodyMedium,

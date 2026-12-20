@@ -214,6 +214,8 @@ class LookupViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Compares the set symbol seen on the card with the candidates' symbols; null if that fails. */
     private suspend fun rankBySymbol(cards: List<TcgCard>): SymbolRanking? = withContext(Dispatchers.Default) {
+        // The bundled symbols are those of English sets; Japanese cards print their set code instead.
+        if (cards.any { it.japanese }) return@withContext null
         try {
             SetSymbolChoice.rank(getApplication(), symbol, cards)
         } catch (e: CancellationException) {
@@ -238,7 +240,8 @@ class LookupViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Starts loading the Pokedex list card in the background while the user picks the variant. */
     private fun loadPokedex(card: TcgCard) {
-        if (!PokedexList.isEnabled(getApplication())) {
+        // The Pokedex list holds English cards only.
+        if (!PokedexList.isEnabled(getApplication()) || card.japanese) {
             _pokedex.value = PokedexUiState.Idle
             return
         }
@@ -404,9 +407,9 @@ class LookupViewModel(app: Application) : AndroidViewModel(app) {
         _listSwap.value = ListSwapUiState.Idle
     }
 
-    /** Shows the variant's new English count on the verdict, if the user is still looking at it. */
+    /** Shows the variant's new count (in the card's own language) on the verdict, if the user is still looking at it. */
     private fun showCount(v: LookupUiState.Verdict, variant: CardVariant, count: Int) {
-        val updated = variant.copy(ownedEnglish = count)
+        val updated = variant.copy(owned = count)
         val card = v.card.copy(variants = v.card.variants.map { if (it.id == variant.id) updated else it })
         val current = _state.value as? LookupUiState.Verdict ?: return
         if (current.card.id == v.card.id && current.variant?.id == variant.id) {

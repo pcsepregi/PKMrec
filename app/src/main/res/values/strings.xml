@@ -65,7 +65,7 @@
     <string name="lookup_searching">Keresés a TCG Collectoron…</string>
     <string name="lookup_not_logged_in">A kereséshez be kell jelentkezned a TCG Collectorba.</string>
     <string name="lookup_error">Nem sikerült a keresés. %1$s</string>
-    <string name="lookup_not_found">Nem találtam ilyen angol kártyát a TCG Collectoron. Próbáld újra szkennelni, vagy add meg kézzel a számot.</string>
+    <string name="lookup_not_found">Nem találtam ilyen kártyát a TCG Collectoron (sem angolul, sem japánul). Próbáld újra szkennelni, vagy add meg kézzel a számot.</string>
     <string name="lookup_pick_candidate">Melyik kártya ez?</string>
     <string name="lookup_pick_variant">Melyik változat van a kezedben?</string>
     <string name="lookup_other_card">Másik kártya</string>
@@ -75,6 +75,8 @@
     <string name="lookup_none_of_these_hint">Visszaviszlek a kamerához. Próbáld közelebbről, a bal alsó sarkot mutatva, vagy add meg kézzel a szettkódot és a számot.</string>
     <string name="lookup_other_variant">Másik változat</string>
     <string name="lookup_variant_line">Változat: %1$s · angolul %2$d db</string>
+    <string name="lookup_variant_line_japanese">Változat: %1$s · japánul %2$d db</string>
+    <string name="japanese_card">JP · japán lap</string>
     <string name="lookup_other_languages">Más nyelven megvan (%1$d db)</string>
     <string name="lookup_open_tcg">Megnyitás a TCG Collectoron</string>
     <string name="bulk_help">Tedd ki az eladott lapokat egy asztalra (ferdén is lehet, de a bal alsó sarkukban lévő lapszámot semmi ne takarja), és fotózd le őket (több fotó is lehet), vagy válassz képeket a galériából. Utána nyomd meg az Azonosítás gombot.</string>

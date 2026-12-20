@@ -393,7 +393,7 @@ private fun PokedexCard(card: TcgCard) {
                         }
                     }
                     Text(
-                        text = if (variant.isOwned) stringResource(R.string.pokedex_owned_count, variant.ownedEnglish) else "✗",
+                        text = if (variant.isOwned) stringResource(R.string.pokedex_owned_count, variant.owned) else "✗",
                         color = if (variant.isOwned) VerdictColors.Owned else VerdictColors.NotOwned,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,

@@ -258,4 +258,77 @@ class CardTextParserTest {
         assertEquals("112/083", CardTextParser.fixSlashReadAsV("1121083"))
         assertEquals("1234567", CardTextParser.fixSlashReadAsV("1234567"))
     }
+
+    // Japanese cards (bottom line of Pali's M7 Aura Seeker photos: "J [M7] 065/078 C").
+
+    @Test
+    fun `reads a Japanese bottom line with code and rarity`() {
+        val r = parse(
+            line("Illus. Bun Toujo", 900),
+            line("J M7 065/078 C", 930),
+            line("©2026 Pokémon/Nintendo/Creatures/GAME FREAK.", 960),
+        )!!
+        assertEquals(true, r.japanese)
+        assertEquals("M7", r.setCode)
+        assertEquals("065", r.number)
+        assertEquals("078", r.total)
+        assertEquals('J', r.regulationMark)
+        assertEquals(2026, r.year)
+        assertEquals("JP M7 065/078", r.display)
+    }
+
+    @Test
+    fun `a Japanese rarity alone marks the card as Japanese`() {
+        val r = parse(line("059/078 RR", 950))!!
+        assertEquals(true, r.japanese)
+        assertNull(r.setCode)
+        assertEquals("059", r.number)
+    }
+
+    @Test
+    fun `Japanese codes with a lowercase letter and a glued rarity`() {
+        val r = parse(line("H SV8a 130/187SAR", 950))!!
+        assertEquals(true, r.japanese)
+        assertEquals("SV8A", r.setCode)
+        assertEquals("130", r.number)
+        assertEquals("187", r.total)
+        assertEquals('H', r.regulationMark)
+    }
+
+    @Test
+    fun `a Japanese code glued to the number counts only with a rarity`() {
+        val glued = parse(line("M7065/078 C", 950))!!
+        assertEquals("M7", glued.setCode)
+        assertEquals("065", glued.number)
+        assertEquals(true, glued.japanese)
+        // English cards glue their set symbol there: "F0109/172" stays an English reading.
+        val english = parse(line("F0109/172", 950))!!
+        assertEquals(false, english.japanese)
+        assertNull(english.setCode)
+        assertEquals("109", english.number)
+    }
+
+    @Test
+    fun `English cards are not taken for Japanese`() {
+        assertEquals(false, parse(line("G PAL EN 123/193", 940))!!.japanese)
+        assertEquals(false, parse(line("057/111", 955))!!.japanese)
+        assertEquals(false, parse(line("SVP EN 045", 955))!!.japanese)
+    }
+
+    @Test
+    fun `Japanese card names are not read`() {
+        val r = CardTextParser.parse(
+            listOf(line("Fhvl", 100, 60), line("HP 70", 100, 40), line("J M7 065/078 C", 930)),
+            height,
+        )!!
+        assertNull(r.name)
+    }
+
+    @Test
+    fun `reads the national Pokédex number`() {
+        val r = parse(line("NO.0443 KH-y 0.7m 20.5kg", 500), line("J M7 065/078 C", 930))!!
+        assertEquals(443, r.dexNumber)
+        assertEquals(25, CardTextParser.dexNumber(listOf(line("NO. 0025 Mouse Pokémon HT: 1'04\"", 500))))
+        assertNull(CardTextParser.dexNumber(listOf(line("CASINO.123", 500))))
+    }
 }

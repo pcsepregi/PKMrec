@@ -70,10 +70,10 @@ class CardSearchTest {
         assertEquals("https://www.tcgcollector.com/cards/89541/fuecoco-ex-30th-celebration-015-128", fuecoco.url)
 
         val holo = fuecoco.variants.first { it.name == "Normal Holo" }
-        assertEquals(1, holo.ownedEnglish)
+        assertEquals(1, holo.owned)
         assertTrue(holo.isOwned)
         val reverse = fuecoco.variants.first { it.name == "Reverse Holo" }
-        assertEquals(0, reverse.ownedEnglish)
+        assertEquals(0, reverse.owned)
         assertEquals(2, reverse.ownedOtherLanguages)
     }
 
@@ -151,5 +151,94 @@ class CardSearchTest {
         val pool = listOf(card(1, "Clawitzer", "MEG", "141/132"), card(2, "Other", "XYZ", "141/132"))
         val r = CardMatcher.match(CardReading("OMEG", "141", "132"), pool)
         assertEquals(1, (r as MatchResult.Single).card.id)
+    }
+
+    // Japanese database (/cards/jp): /cards/jp?cardSearch=065/078 lists five cards of that number.
+
+    private val japaneseHtml = """
+        <html><body><main>
+        <div class="card-list-item" data-card-id="900001">
+          <a href="/cards/900001/gible-aura-seeker-065-078" class="card-list-item-name-entry"> Gible </a>
+          <a class="card-list-item-expansion-name"> Aura Seeker </a>
+          <a class="card-list-item-expansion-code"> M7 </a>
+          <div class="card-list-item-number-entry"> 065/078 </div>
+        </div>
+        <div class="card-list-item" data-card-id="900002">
+          <a href="/cards/900002/staraptor-scarlet-ex-065-078" class="card-list-item-name-entry"> Staraptor </a>
+          <a class="card-list-item-expansion-name"> Scarlet ex </a>
+          <a class="card-list-item-expansion-code"> SV1S </a>
+          <div class="card-list-item-number-entry"> 065/078 </div>
+        </div>
+        <div class="card-list-item" data-card-id="900003">
+          <a href="/cards/900003/tandemaus-violet-ex-065-078" class="card-list-item-name-entry"> Tandemaus </a>
+          <a class="card-list-item-expansion-name"> Violet ex </a>
+          <a class="card-list-item-expansion-code"> SV1V </a>
+          <div class="card-list-item-number-entry"> 065/078 </div>
+        </div>
+        </main></body></html>
+    """.trimIndent()
+
+    private val japaneseState = AppStateExtractor.extract(
+        """
+        <script> window.tcgcollector = { appState: {
+          "userDto": {"id": 1, "displayName": "T", "isPremiumEnabled": true},
+          "cardIdToTcgRegionIdMap": {"900001": 2, "900002": 2, "900003": 2},
+          "cardIdToCardVariantTypeIdsMap": {"900001": [1], "900002": [1], "900003": [1]},
+          "idToCardVariantTypeDtoMap": {"1": {"id": 1, "name": "Normal"}},
+          "defaultCardCollectionParametersDto": {"cardConditionId": 8, "tcgRegionIdToCardLanguageIdMap": {"1": 1, "2": 7}},
+          "cardIdToCardCollectionCardDtoMap": {
+            "900001": {"cardId": 900001, "entries": [
+              {"cardVariantTypeId": 1, "cardLanguageId": 7, "cardConditionId": 8, "cardCount": 2},
+              {"cardVariantTypeId": 1, "cardLanguageId": 1, "cardConditionId": 8, "cardCount": 1}
+            ]},
+            "900002": {"cardId": 900002, "entries": []},
+            "900003": {"cardId": 900003, "entries": []}
+          }
+        }, }; </script>
+        """.trimIndent(),
+    )
+
+    private val japaneseCards = TcgSearchParser.parseListPage(japaneseHtml, japaneseState, japanese = true)
+
+    @Test
+    fun `Japanese cards count copies in the region's language as owned`() {
+        val gible = japaneseCards.first { it.id == 900001 }
+        assertTrue(gible.japanese)
+        assertEquals(2, gible.variants.single().owned)
+        assertEquals(1, gible.variants.single().ownedOtherLanguages)
+    }
+
+    @Test
+    fun `Japanese cards without a language map count every copy`() {
+        assertEquals(null, TcgSearchParser.languageOf(2, otherRegion = true, regionLanguages = null))
+        assertEquals(TcgIds.LANGUAGE_ENGLISH, TcgSearchParser.languageOf(1, otherRegion = false, regionLanguages = null))
+    }
+
+    @Test
+    fun `Japanese readings match by code, also with the regulation mark glued to it`() {
+        val byCode = CardMatcher.match(CardReading("M7", "065", "078", japanese = true), japaneseCards, japanese = true)
+        assertEquals(900001, (byCode as MatchResult.Single).card.id)
+        val glued = CardMatcher.match(CardReading("JM7", "065", "078", japanese = true), japaneseCards, japanese = true)
+        assertEquals(900001, (glued as MatchResult.Single).card.id)
+    }
+
+    @Test
+    fun `Japanese readings without a code are decided by the Pokédex name`() {
+        val r = CardMatcher.match(CardReading(null, "065", "078", name = "Gible", japanese = true), japaneseCards, japanese = true)
+        assertEquals(900001, (r as MatchResult.Single).card.id)
+        val unknown = CardMatcher.match(CardReading(null, "065", "078", japanese = true), japaneseCards, japanese = true)
+        assertEquals(3, (unknown as MatchResult.Ambiguous).candidates.size)
+    }
+
+    @Test
+    fun `Japanese cards are not matched in an English search and the other way round`() {
+        assertEquals(MatchResult.NotFound, CardMatcher.match(CardReading("M7", "065", "078"), japaneseCards))
+        assertEquals(MatchResult.NotFound, CardMatcher.match(CardReading("30C", "015", "128"), cards, japanese = true))
+    }
+
+    @Test
+    fun `Japanese searches use the Japanese card database`() {
+        assertEquals("${Tcg.BASE_URL}/cards/jp?cardSearch=065%2F078&displayAs=list", CardLookup.searchUrl("065/078", "list", 1, japanese = true))
+        assertEquals("${Tcg.BASE_URL}/cards?cardSearch=065%2F078&displayAs=images&page=2", CardLookup.searchUrl("065/078", "images", 2))
     }
 }

@@ -37,7 +37,8 @@ object CollectionLog {
 
         companion object {
             fun now(action: String, card: TcgCard, variant: String, before: Int, after: Int) = Entry(
-                LocalDateTime.now().format(TIME), action, card.id, card.name, card.expansionName, card.number, variant, before, after,
+                LocalDateTime.now().format(TIME), action, card.id, card.name,
+                if (card.japanese) "${card.expansionName} (JP)" else card.expansionName, card.number, variant, before, after,
             )
 
             /** Null for a line that cannot be read (e.g. cut off). */

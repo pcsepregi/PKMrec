@@ -17,6 +17,7 @@ Version 1.0.0: all milestones of the original plan are done, plus several featur
 
 - Home screen with feature buttons: **Felismerés** (recognition) and **Pokédex**.
 - Live camera card recognition: on-device OCR of the card number, set code and Pokémon name; for older cards and ambiguous results, the set symbol next to the number is compared with the symbols of all English sets.
+- Japanese cards: recognised from their bottom line ("J M7 065/078 C": no "EN", a set code before the number, a rarity after it) and looked up in TCG Collector's Japanese card database; when the boxed set code is unreadable, the national Pokédex number printed under the picture picks the card. Marked "JP" on the result.
 - Lookup on TCG Collector using your own logged-in session.
 - Variant picker: all variants of the recognised card are listed with an owned/not-owned marker; you tap the one you are holding.
 - Big, clearly visible **MEGVAN** (owned) / **NINCS MEG** (not owned) result.
@@ -28,7 +29,7 @@ Version 1.0.0: all milestones of the original plan are done, plus several featur
 
 ## Scope and limitations
 
-- English (International TCG region) cards only; only English copies in the collection count as "owned".
+- English (International TCG region) cards, and in recognition also Japanese cards with a printed set code and number (Black & White era on). English cards count English copies as "owned", Japanese cards Japanese copies. Pokédex search, "Összes lapom", prices and Tömeges eladás are English only.
 - The only changes the app makes on TCG Collector are "add to collection" on the recognition result and "Levesz" in Tömeges eladás (one copy at a time, with undo). Every change is recorded in the collection log in Settings. Lists are never changed.
 - TCG Collector has no public API. The app reads the same pages you see in a browser, using your own session. If the website changes, the app may need an update. This is intended for personal use only.
 - Your TCG Collector password is entered only on the TCG Collector login page inside the app and is never stored by the app; only the session cookie is kept on the phone.

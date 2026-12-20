@@ -300,7 +300,7 @@ private fun FoundCard(
                 selected = variant.id == row.variantId,
                 onClick = { onVariant(variant.id) },
                 enabled = !busy && !removed,
-                label = { Text(stringResource(R.string.bulk_variant_chip, variant.name, variant.ownedEnglish)) },
+                label = { Text(stringResource(R.string.bulk_variant_chip, variant.name, variant.owned)) },
             )
         }
     }
@@ -313,7 +313,7 @@ private fun FoundCard(
         else -> {
             Button(
                 onClick = onRemove,
-                enabled = !busy && selected != null && selected.ownedEnglish > 0,
+                enabled = !busy && selected != null && selected.owned > 0,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 if (busy) {

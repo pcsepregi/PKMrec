@@ -4,6 +4,7 @@ import android.content.Context
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import me.csepregi.pkmrec.diagnostics.ErrorLog
+import me.csepregi.pkmrec.pokedex.PokemonNames
 import me.csepregi.pkmrec.recognition.CardReading
 import java.net.URLEncoder
 import kotlin.coroutines.cancellation.CancellationException
@@ -23,36 +24,57 @@ object CardLookup {
     /** Number-only searches (promos) can return hundreds of cards; this many pages are scanned at most. */
     private const val MAX_PAGES = 4
 
-    suspend fun lookup(context: Context, reading: CardReading): LookupOutcome = withContext(Dispatchers.IO) {
-        try {
-            val client = TcgSession.client(context)
-            val (query, matchReading) = queryFor(reading)
-            val paged = matchReading.total == null
-
-            val cards = mutableListOf<TcgCard>()
-            val pageOfCard = mutableMapOf<Int, Int>()
-            var page = 1
-            var result: MatchResult = MatchResult.NotFound
-            while (page <= MAX_PAGES) {
-                val listPage = client.fetchPage(searchUrl(query, "list", page))
-                val state = listPage.requireAppState()
-                if (TcgUser.fromAppState(state) == null) return@withContext LookupOutcome.NotLoggedIn
-                val found = TcgSearchParser.parseListPage(listPage.html, state)
-                found.forEach { pageOfCard[it.id] = page }
-                cards += found
-                result = CardMatcher.match(matchReading, cards)
-                val hasMore = (state["hasMultiplePages"] as? kotlinx.serialization.json.JsonPrimitive)?.content == "true"
-                if (result != MatchResult.NotFound || !paged || !hasMore || found.isEmpty()) break
-                page++
+    /**
+     * Looks the reading up in TCG Collector's English (International) or Japanese card database,
+     * as [CardReading.japanese] says; when nothing is found there, in the other one (the bottom line
+     * may have been misjudged), unless an English set code was read. [allowJapanese] false keeps to English cards (Tömeges eladás).
+     */
+    suspend fun lookup(context: Context, reading: CardReading, allowJapanese: Boolean = true): LookupOutcome =
+        withContext(Dispatchers.IO) {
+            try {
+                val client = TcgSession.client(context)
+                val japaneseFirst = allowJapanese && reading.japanese
+                val dexName = reading.dexNumber?.let { n -> runCatching { PokemonNames.byNumber(context, n)?.name }.getOrNull() }
+                val first = lookupIn(client, reading, japaneseFirst, dexName)
+                val notFound = first is LookupOutcome.Found && first.match == MatchResult.NotFound
+                // A code read next to "EN" makes it an English card for sure.
+                val englishForSure = !japaneseFirst && reading.setCode != null
+                if (!notFound || !allowJapanese || englishForSure) return@withContext first
+                lookupIn(client, reading, !japaneseFirst, dexName).takeIf { it is LookupOutcome.Found && it.match != MatchResult.NotFound } ?: first
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                ErrorLog.log("lookup", e, "reading ${reading.display}")
+                LookupOutcome.Error(TcgError.of(e))
             }
-
-            LookupOutcome.Found(withImages(client, query, result, pageOfCard))
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            ErrorLog.log("lookup", e, "reading ${reading.display}")
-            LookupOutcome.Error(TcgError.of(e))
         }
+
+    /**
+     * One database. The name only ranks cards of the same number: on Japanese cards it is not read,
+     * so the Pokémon of the printed Pokédex number ([dexName]) stands in for it.
+     */
+    private fun lookupIn(client: TcgClient, reading: CardReading, japanese: Boolean, dexName: String?): LookupOutcome {
+        val (query, queryReading) = queryFor(reading)
+        val matchReading = if (japanese && dexName != null) queryReading.copy(name = dexName) else queryReading
+        val paged = matchReading.total == null
+
+        val cards = mutableListOf<TcgCard>()
+        val pageOfCard = mutableMapOf<Int, Int>()
+        var page = 1
+        var result: MatchResult = MatchResult.NotFound
+        while (page <= MAX_PAGES) {
+            val listPage = client.fetchPage(searchUrl(query, "list", page, japanese))
+            val state = listPage.requireAppState()
+            if (TcgUser.fromAppState(state) == null) return LookupOutcome.NotLoggedIn
+            val found = TcgSearchParser.parseListPage(listPage.html, state, japanese)
+            found.forEach { pageOfCard[it.id] = page }
+            cards += found
+            result = CardMatcher.match(matchReading, cards, japanese)
+            val hasMore = (state["hasMultiplePages"] as? kotlinx.serialization.json.JsonPrimitive)?.content == "true"
+            if (result != MatchResult.NotFound || !paged || !hasMore || found.isEmpty()) break
+            page++
+        }
+        return LookupOutcome.Found(withImages(client, query, result, pageOfCard, japanese))
     }
 
     /**
@@ -159,6 +181,7 @@ object CardLookup {
         query: String,
         result: MatchResult,
         pageOfCard: Map<Int, Int>,
+        japanese: Boolean = false,
     ): MatchResult {
         val cards = when (result) {
             is MatchResult.Single -> listOf(result.card)
@@ -167,7 +190,7 @@ object CardLookup {
         }
         val images = mutableMapOf<Int, String>()
         cards.mapNotNull { pageOfCard[it.id] }.distinct().forEach { page ->
-            runCatching { images += TcgSearchParser.parseImagePage(client.fetchPage(searchUrl(query, "images", page)).html) }
+            runCatching { images += TcgSearchParser.parseImagePage(client.fetchPage(searchUrl(query, "images", page, japanese)).html) }
         }
         fun TcgCard.withImage() = copy(imageUrl = images[id])
         return when (result) {
@@ -177,9 +200,11 @@ object CardLookup {
         }
     }
 
-    private fun searchUrl(query: String, displayAs: String, page: Int): String {
+    /** A card search; [japanese] searches the Japanese card database (`/cards/jp`). */
+    internal fun searchUrl(query: String, displayAs: String, page: Int, japanese: Boolean = false): String {
         val q = URLEncoder.encode(query, "UTF-8")
         val pagePart = if (page > 1) "&page=$page" else ""
-        return "${Tcg.BASE_URL}/cards?cardSearch=$q&displayAs=$displayAs$pagePart"
+        val path = if (japanese) "/cards/jp" else "/cards"
+        return "${Tcg.BASE_URL}$path?cardSearch=$q&displayAs=$displayAs$pagePart"
     }
 }

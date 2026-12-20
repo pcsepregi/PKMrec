@@ -74,4 +74,25 @@ class ReadingStabilizerTest {
         assertNull(s.offer(pal))                          // 3 vs 2: not a clear lead
         assertEquals("123", s.offer(pal)!!.number)        // 4 vs 2: clear lead
     }
+
+    @Test
+    fun `Japanese readings keep the flag and Pokédex number and wait for the code despite an old year`() {
+        val s = ReadingStabilizer(noCodeAfter = 4)
+        val jp = CardReading(null, "065", "078", year = 2016, japanese = true, dexNumber = 443)
+        repeat(3) { assertNull(s.offer(jp)) }
+        val r = s.offer(jp)!!
+        assertEquals(true, r.japanese)
+        assertEquals(443, r.dexNumber)
+    }
+
+    @Test
+    fun `Japanese code read in two frames is kept`() {
+        val s = ReadingStabilizer()
+        val jp = CardReading("M7", "065", "078", japanese = true)
+        assertNull(s.offer(jp))
+        assertNull(s.offer(jp.copy(setCode = null)))
+        val r = s.offer(jp)!!
+        assertEquals("M7", r.setCode)
+        assertEquals(true, r.japanese)
+    }
 }

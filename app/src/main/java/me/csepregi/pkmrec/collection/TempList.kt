@@ -13,6 +13,7 @@ import kotlinx.serialization.json.Json
 import me.csepregi.pkmrec.diagnostics.ErrorLog
 import me.csepregi.pkmrec.tcg.CardVariant
 import me.csepregi.pkmrec.tcg.TcgCard
+import me.csepregi.pkmrec.tcg.TcgIds
 import java.io.File
 
 /**
@@ -34,9 +35,10 @@ data class TempListItem(
     val variantId: Int,
     val variantName: String,
     val energyTypes: List<String> = emptyList(),
+    val japanese: Boolean = false,
 ) {
     /** The variant to add; the owned counts are not kept (the writer reloads them). */
-    val variant: CardVariant get() = CardVariant(variantId, variantName, ownedEnglish = 0, ownedOtherLanguages = 0)
+    val variant: CardVariant get() = CardVariant(variantId, variantName, owned = 0, ownedOtherLanguages = 0)
 
     /** Enough of the card for [me.csepregi.pkmrec.tcg.CollectionWriter] and the card header. */
     fun toCard(): TcgCard = TcgCard(
@@ -51,6 +53,7 @@ data class TempListItem(
         regionId = regionId,
         variants = listOf(variant),
         energyTypes = energyTypes,
+        japanese = japanese || TcgIds.isOtherRegion(regionId),
     )
 
     companion object {
@@ -68,6 +71,7 @@ data class TempListItem(
             variantId = variant.id,
             variantName = variant.name,
             energyTypes = card.energyTypes,
+            japanese = card.japanese,
         )
     }
 }

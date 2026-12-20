@@ -14,7 +14,7 @@ sealed interface MatchResult {
 
 /**
  * Picks the scanned card among search results:
- * English (International) region only → same number → same set code (if read) →
+ * English (International) region only, or Japanese cards only → same number → same set code (if read) →
  * closest name (OCR names are often slightly wrong, e.g. "ArbolivaK" for "Arboliva ex").
  */
 object CardMatcher {
@@ -22,9 +22,10 @@ object CardMatcher {
     /** A name score must lead the runner-up by this much to decide on its own. */
     private const val NAME_MARGIN = 0.2
 
-    fun match(reading: CardReading, results: List<TcgCard>): MatchResult {
-        val english = results.filter { it.regionId == null || it.regionId == TcgIds.REGION_INTERNATIONAL }
-        val sameNumber = english.filter { numbersEqual(it.number, reading) }
+    fun match(reading: CardReading, results: List<TcgCard>, japanese: Boolean = false): MatchResult {
+        val inRegion = if (japanese) results.filter { it.japanese }
+        else results.filter { it.regionId == null || it.regionId == TcgIds.REGION_INTERNATIONAL }
+        val sameNumber = inRegion.filter { numbersEqual(it.number, reading) }
         if (sameNumber.isEmpty()) return MatchResult.NotFound
 
         val code = reading.setCode

@@ -13,16 +13,23 @@ object TcgIds {
 
     /** English card language. */
     const val LANGUAGE_ENGLISH = 1
+
+    /** A card of another region than International (in this app: a Japanese card). */
+    fun isOtherRegion(regionId: Int?): Boolean = regionId != null && regionId != REGION_INTERNATIONAL
 }
 
-/** One variant of a card (e.g. "Normal Holo", "Reverse Holo") and how many the user owns of it. */
+/**
+ * One variant of a card (e.g. "Normal Holo", "Reverse Holo") and how many the user owns of it:
+ * [owned] counts copies in the card's own language (English for International cards, Japanese for
+ * Japanese cards), [ownedOtherLanguages] the rest.
+ */
 data class CardVariant(
     val id: Int,
     val name: String,
-    val ownedEnglish: Int,
+    val owned: Int,
     val ownedOtherLanguages: Int,
 ) {
-    val isOwned: Boolean get() = ownedEnglish > 0
+    val isOwned: Boolean get() = owned > 0
 }
 
 /** A card as found on TCG Collector, with the user's collection data. */
@@ -41,6 +48,8 @@ data class TcgCard(
     /** Energy type(s) of a Pokémon card, e.g. "Fire"; read from the card page, empty if not loaded. */
     val energyTypes: List<String> = emptyList(),
     val hp: Int? = null,
+    /** Found in TCG Collector's Japanese card database (`/cards/jp`). */
+    val japanese: Boolean = false,
 ) {
     val url: String get() = Tcg.BASE_URL + path
 }
@@ -76,17 +85,21 @@ object TcgSearchParser {
      * Throws [PageFormatException] when the page has results that cannot be read (the site changed),
      * so that this is not mistaken for "card not found".
      */
-    fun parseListPage(html: String, appState: JsonObject?): List<TcgCard> {
+    fun parseListPage(html: String, appState: JsonObject?, japanese: Boolean = false): List<TcgCard> {
         val doc = Jsoup.parse(html)
         val regions = appState.objectAt("cardIdToTcgRegionIdMap")
         val variantIds = appState.objectAt("cardIdToCardVariantTypeIdsMap")
         val variantTypes = appState.objectAt("idToCardVariantTypeDtoMap")
         val collection = appState.objectAt("cardIdToCardCollectionCardDtoMap")
+        val regionLanguages = appState.objectAt("defaultCardCollectionParametersDto").objectAt("tcgRegionIdToCardLanguageIdMap")
 
         val cards = doc.select("div.card-list-item[data-card-id]").mapNotNull { row ->
             val id = row.attr("data-card-id").toIntOrNull() ?: return@mapNotNull null
             val link = row.selectFirst("a.card-list-item-name-entry") ?: return@mapNotNull null
             val key = id.toString()
+            val regionId = (regions?.get(key) as? JsonPrimitive)?.intOrNull
+            val otherRegion = japanese || TcgIds.isOtherRegion(regionId)
+            val language = languageOf(regionId, otherRegion, regionLanguages)
             TcgCard(
                 id = id,
                 name = link.text().trim(),
@@ -97,8 +110,9 @@ object TcgSearchParser {
                     ?.let { it.attr("alt").ifBlank { it.attr("title") } }?.trim()?.ifEmpty { null },
                 path = link.attr("href"),
                 imageUrl = null,
-                regionId = (regions?.get(key) as? JsonPrimitive)?.intOrNull,
-                variants = variantsOf(key, variantIds, variantTypes, collection),
+                regionId = regionId,
+                variants = variantsOf(key, variantIds, variantTypes, collection, language),
+                japanese = japanese,
             )
         }
         if (cards.isEmpty() && doc.selectFirst("[data-card-id]") != null) {
@@ -120,11 +134,22 @@ object TcgSearchParser {
         }.toMap()
     }
 
+    /**
+     * The language whose copies count as "owned": English for International cards; for a Japanese
+     * card the region's default language (Japanese), or null (every language) if the page does not say.
+     */
+    internal fun languageOf(regionId: Int?, otherRegion: Boolean, regionLanguages: JsonObject?): Int? {
+        if (!otherRegion) return TcgIds.LANGUAGE_ENGLISH
+        val key = regionId?.toString() ?: return null
+        return (regionLanguages?.get(key) as? JsonPrimitive)?.intOrNull
+    }
+
     private fun variantsOf(
         cardKey: String,
         variantIds: JsonObject?,
         variantTypes: JsonObject?,
         collection: JsonObject?,
+        language: Int?,
     ): List<CardVariant> {
         val ids = (variantIds?.get(cardKey) as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.intOrNull }.orEmpty()
         val entries = ((collection?.get(cardKey) as? JsonObject)?.get("entries") as? JsonArray)
@@ -132,13 +157,13 @@ object TcgSearchParser {
         return ids.map { variantId ->
             val type = variantTypes?.get(variantId.toString()) as? JsonObject
             val name = (type?.get("name") as? JsonPrimitive)?.content ?: "#$variantId"
-            var english = 0
+            var own = 0
             var other = 0
             entries.filter { it.int("cardVariantTypeId") == variantId }.forEach { entry ->
                 val count = entry.int("cardCount") ?: 0
-                if (entry.int("cardLanguageId") == TcgIds.LANGUAGE_ENGLISH) english += count else other += count
+                if (language == null || entry.int("cardLanguageId") == language) own += count else other += count
             }
-            CardVariant(variantId, name, english, other)
+            CardVariant(variantId, name, own, other)
         }
     }
 

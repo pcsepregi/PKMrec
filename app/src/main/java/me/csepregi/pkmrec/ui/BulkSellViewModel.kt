@@ -220,7 +220,7 @@ class BulkSellViewModel(app: Application) : AndroidViewModel(app) {
         val app = getApplication<Application>()
         val name = reading.name?.takeIf { it.isNotBlank() }
         if (reading.isNameOnly) return name?.let { ownedByName(it, reading.setCode) } ?: LookupOutcome.Found(MatchResult.NotFound)
-        val outcome = CardLookup.lookup(app, reading)
+        val outcome = CardLookup.lookup(app, reading, allowJapanese = false)
         if (name == null || outcome !is LookupOutcome.Found) return outcome
         return when (val match = outcome.match) {
             MatchResult.NotFound -> ownedByName(name, reading.setCode)
@@ -345,6 +345,6 @@ private fun SellRow.withLookup(lookup: SellLookup): SellRow {
 
 private fun SellRow.withCount(variantId: Int, count: Int): SellRow {
     val card = card ?: return this
-    val variants = card.variants.map { if (it.id == variantId) it.copy(ownedEnglish = count) else it }
+    val variants = card.variants.map { if (it.id == variantId) it.copy(owned = count) else it }
     return copy(lookup = SellLookup.Found(card.copy(variants = variants)))
 }

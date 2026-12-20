@@ -248,7 +248,11 @@ private fun VerdictContent(
 
     state.variant?.let { variant ->
         Text(
-            stringResource(R.string.lookup_variant_line, variant.name, variant.ownedEnglish),
+            stringResource(
+                if (state.card.japanese) R.string.lookup_variant_line_japanese else R.string.lookup_variant_line,
+                variant.name,
+                variant.owned,
+            ),
             style = MaterialTheme.typography.titleMedium,
         )
         if (variant.ownedOtherLanguages > 0) {
@@ -265,7 +269,8 @@ private fun VerdictContent(
     CardHeader(state.card, large = true)
     if (state.bySymbol) BySymbolNote()
 
-    CardmarketPriceSection(state.card, reverseHolo = isReverseHolo(state.variant))
+    // Prices are read from English Cardmarket offers only.
+    if (!state.card.japanese) CardmarketPriceSection(state.card, reverseHolo = isReverseHolo(state.variant))
 
     PokedexSection(
         pokedex,
@@ -322,10 +327,10 @@ private fun AddToCollection(
     }
     OutlinedButton(
         onClick = { confirmRemove = true },
-        enabled = !busy && variant.ownedEnglish > 0,
+        enabled = !busy && variant.owned > 0,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Text(stringResource(if (variant.ownedEnglish > 0) R.string.remove_from_collection else R.string.remove_nothing, variant.name))
+        Text(stringResource(if (variant.owned > 0) R.string.remove_from_collection else R.string.remove_nothing, variant.name))
     }
     if (confirmRemove) {
         AlertDialog(
@@ -339,7 +344,7 @@ private fun AddToCollection(
                         card.expansionName,
                         card.number,
                         variant.name,
-                        variant.ownedEnglish,
+                        variant.owned,
                     ),
                 )
             },
@@ -604,9 +609,30 @@ private fun CardHeader(card: TcgCard, large: Boolean = false) {
         CardImage(card, width = if (large) 140 else 90)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(card.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text(card.expansionName + (card.expansionCode?.let { " ($it)" } ?: ""), style = MaterialTheme.typography.bodyMedium)
+            Text(expansionLine(card), style = MaterialTheme.typography.bodyMedium)
             Text(numberAndRarity(card), style = MaterialTheme.typography.bodyMedium)
+            if (card.japanese) JapaneseLabel()
         }
+    }
+}
+
+internal fun expansionLine(card: TcgCard): String = card.expansionName + (card.expansionCode?.let { " ($it)" } ?: "")
+
+/** Marks a card from TCG Collector's Japanese database. */
+@Composable
+internal fun JapaneseLabel() {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(6.dp))
+            .background(MaterialTheme.colorScheme.tertiaryContainer)
+            .padding(horizontal = 8.dp, vertical = 2.dp),
+    ) {
+        Text(
+            stringResource(R.string.japanese_card),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onTertiaryContainer,
+            fontWeight = FontWeight.Bold,
+        )
     }
 }
 
@@ -644,8 +670,9 @@ private fun CardRow(card: TcgCard, symbolId: String?, symbolScore: Float?, onCli
             CardImage(card, width = 70)
             Column(modifier = Modifier.weight(1f)) {
                 Text(card.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text(card.expansionName + (card.expansionCode?.let { " ($it)" } ?: ""), style = MaterialTheme.typography.bodyMedium)
+                Text(expansionLine(card), style = MaterialTheme.typography.bodyMedium)
                 Text(numberAndRarity(card), style = MaterialTheme.typography.bodySmall)
+                if (card.japanese) JapaneseLabel()
                 if (symbolScore != null) {
                     Text(
                         stringResource(R.string.lookup_symbol_score, (symbolScore * 100).roundToInt()),
@@ -707,7 +734,7 @@ private fun VariantRow(variant: CardVariant, onClick: () -> Unit) {
                 }
             }
             Text(
-                text = if (variant.isOwned) "✓ ${variant.ownedEnglish}" else "✗",
+                text = if (variant.isOwned) "✓ ${variant.owned}" else "✗",
                 color = if (variant.isOwned) VerdictColors.Owned else VerdictColors.NotOwned,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,

@@ -6,6 +6,17 @@ Release notes shown in the app's update dialog are taken from the matching secti
 
 - Enable R8 code shrinking for a smaller APK.
 
+## 2.7.0
+
+Japanese cards in Felismerés.
+- The camera recognises the bottom line of Japanese cards ("J M7 065/078 C"): no "EN", the set code before the number, the rarity (C, U, R, RR, AR, SR, SAR, …) after it. Lowercase codes such as SV8a are read too.
+- Japanese cards are looked up in TCG Collector's Japanese card database. If nothing is found in the expected database, the other one (English or Japanese) is tried.
+- The same number exists in several Japanese sets (065/078 is in five). The set code decides; when the boxed code is unreadable, the Pokédex number printed under the picture ("NO.0443" = Gible) picks the card.
+- "Megvan" counts Japanese copies for Japanese cards ("japánul N db"). Hozzáadás and Kivétel write Japanese copies (the region's default language and condition, as on TCG Collector), with the same 6 s undo; the Kollekció napló marks them "(JP)".
+- Japanese cards can go on the Ideiglenes lista, and "Mind hozzáadása" adds them as Japanese copies.
+- The result, the card picker and the Ideiglenes lista show a "JP · japán lap" label.
+- No price, Pokedex list section or "Összes lapom" for Japanese cards, and Tömeges eladás stays English only. Japanese names are not read (the camera reads Latin letters only), so name-only search is English only.
+
 ## 2.6.0
 
 Sealed catalog prices from TCGplayer (the price Collectr shows), Cardmarket only as a fallback.

@@ -10,7 +10,8 @@ package me.csepregi.pkmrec.recognition
  *   [codeVotes] votes; if that number was read [noCodeAfter] times without any code
  *   reaching that, the card is taken to have no set code (older cards). A two-digit set total
  *   ("25/73"), a gallery total ("TG30") or a copyright year before 2023 only appear on cards
- *   without a code, so then no code is waited for.
+ *   without a code, so then no code is waited for (not on Japanese cards, which have printed codes far longer).
+ * - Most frames decide whether the card is Japanese; the Pokédex number is the most frequent one read.
  * - Frames without any reading also enter the window, so old votes age out when the
  *   card is moved away.
  */
@@ -46,15 +47,19 @@ class ReadingStabilizer(
         val codes = sameNumber.mapNotNull { it.setCode }.groupingBy { it }.eachCount()
         val bestCode = codes.maxByOrNull { it.value }
         val year = sameNumber.mapNotNull { it.year }.mostFrequent()
+        // Japanese if most frames with this number read it as one (a rarity after it, a Japanese code before it).
+        val japanese = sameNumber.count { it.japanese } * 2 > sameNumber.size
         val codeDecided = (bestCode != null && bestCode.value >= codeVotes) || sameNumber.size >= noCodeAfter ||
-            hasNoPrintedCode(numberKey.second, year)
+            (!japanese && hasNoPrintedCode(numberKey.second, year))
         val setCode = bestCode?.takeIf { it.value >= codeVotes }?.key ?: bestCode?.key
 
         // 3) regulation mark and name: most frequent values
         val mark = sameNumber.mapNotNull { it.regulationMark }.mostFrequent()
         val name = sameNumber.mapNotNull { it.name }.mostFrequent()
 
-        val guess = CardReading(setCode, numberKey.first, numberKey.second, mark, name, year)
+        val dex = sameNumber.mapNotNull { it.dexNumber }.mostFrequent()
+
+        val guess = CardReading(setCode, numberKey.first, numberKey.second, mark, name, year, japanese, dex)
         current = guess
 
         // The winning number must clearly lead: at least twice the votes of any other number.

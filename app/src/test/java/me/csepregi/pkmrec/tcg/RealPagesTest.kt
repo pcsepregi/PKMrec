@@ -56,6 +56,6 @@ class RealPagesTest {
         assertEquals("CEL", card.expansionCode)
         assertEquals("008/025", card.number)
         assertEquals(TcgIds.REGION_INTERNATIONAL, card.regionId)
-        assertEquals(listOf(CardVariant(363, "Normal Holo", ownedEnglish = 1, ownedOtherLanguages = 0)), card.variants)
+        assertEquals(listOf(CardVariant(363, "Normal Holo", owned = 1, ownedOtherLanguages = 0)), card.variants)
     }
 }
