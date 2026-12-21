@@ -11,7 +11,8 @@ import me.csepregi.pkmrec.diagnostics.ErrorLog
 /**
  * Variant type names ("Normal", "Reverse Holo"…) by variant type ID.
  *
- * TCG Collector's appState has kept them in `idToCardVariantTypeDtoMap`. When that map is missing
+ * TCG Collector's appState keeps them in `idToCardVariantTypeDtoMapOfCards` (before December 2026:
+ * `idToCardVariantTypeDtoMap`). When neither map is there
  * (the site changed), the names are searched anywhere in the appState under a key that mentions
  * variant types, then taken from a built-in list of known IDs. A name that is still missing is
  * logged once, with the appState's variant-related keys, so the new format can be looked at.
@@ -22,15 +23,20 @@ object VariantNames {
     internal val KNOWN: Map<Int, String> = mapOf(
         1 to "Normal",
         2 to "Reverse Holo",
+        82 to "League Cup",
+        93 to "League Cup (Staff)",
         353 to "Cosmos Reverse Holo",
         363 to "Normal Holo",
         366 to "Confetti Holo",
+        404 to "Play! Pokémon Prize Pack, Non-holo",
+        405 to "Play! Pokémon Prize Pack, Vertical Line Holo",
         433 to "Poké Ball Reverse Holo",
         434 to "Master Ball Reverse Holo",
         445 to "Pokémon Together",
     )
 
-    private const val MAP_KEY = "idToCardVariantTypeDtoMap"
+    /** The map's name since TCG Collector's December 2026 maintenance, then the earlier one. */
+    private val MAP_KEYS = listOf("idToCardVariantTypeDtoMapOfCards", "idToCardVariantTypeDtoMap")
     private val NAME_FIELDS = listOf("name", "displayName", "title", "label")
 
     @Volatile private var logged = false
@@ -38,8 +44,10 @@ object VariantNames {
     /** ID → name for every variant type the appState describes (empty if none). */
     fun fromAppState(appState: JsonObject?): Map<Int, String> {
         if (appState == null) return emptyMap()
-        val direct = (appState[MAP_KEY] as? JsonObject)?.let { collect(it) }.orEmpty()
-        if (direct.isNotEmpty()) return direct
+        MAP_KEYS.forEach { key ->
+            val direct = (appState[key] as? JsonObject)?.let { collect(it) }.orEmpty()
+            if (direct.isNotEmpty()) return direct
+        }
         val found = mutableMapOf<Int, String>()
         search(appState, underVariantKey = false, found, depth = 0)
         return found

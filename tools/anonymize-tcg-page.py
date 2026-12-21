@@ -52,14 +52,16 @@ def anonymize_state(state):
     card_list = (state.get("userCardListDataDto") or {}).get("userCardList")
     if card_list:
         card_list["userId"] = TEST_USER_ID
-    variants = state.get("idToCardVariantTypeDtoMap")
-    if isinstance(variants, dict):
+    for map_key in ("idToCardVariantTypeDtoMapOfCards", "idToCardVariantTypeDtoMap"):
+        variants = state.get(map_key)
+        if not isinstance(variants, dict):
+            continue
         used = set()
         for ids in (state.get("cardIdToCardVariantTypeIdsMap") or {}).values():
             used.update(str(i) for i in ids)
         for card in (state.get("cardIdToCardCollectionCardDtoMap") or {}).values():
             used.update(str(e.get("cardVariantTypeId")) for e in card.get("entries", []))
-        state["idToCardVariantTypeDtoMap"] = {k: v for k, v in variants.items() if k in used}
+        state[map_key] = {k: v for k, v in variants.items() if k in used}
     return name
 
 

@@ -18,6 +18,18 @@ class VariantNamesTest {
     }
 
     @Test
+    fun `names come from the map's new name idToCardVariantTypeDtoMapOfCards`() {
+        val names = VariantNames.fromAppState(
+            state(
+                """{"cardIdToCardVariantTypeIdsMap": {"15117": [1, 82, 413]},
+                "idToCardVariantTypeDtoMapOfCards": {"1": {"id": 1, "name": "Normal"}, "82": {"id": 82, "name": "League Cup"},
+                "413": {"id": 413, "name": "WC Deck 2022 (ADP: Ondřej Škubal)"}}}""",
+            ),
+        )
+        assertEquals(mapOf(1 to "Normal", 82 to "League Cup", 413 to "WC Deck 2022 (ADP: Ondřej Škubal)"), names)
+    }
+
+    @Test
     fun `a renamed map under a variant type key is found`() {
         val names = VariantNames.fromAppState(state("""{"cardVariantTypeDtos": [{"id": 1, "name": "Normal"}, {"id": 436, "name": "Energy Reverse Holo"}]}"""))
         assertEquals("Energy Reverse Holo", names[436])

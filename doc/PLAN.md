@@ -132,7 +132,7 @@ The app extracts this JSON from the HTML instead of scraping visible markup. Rel
 | `cardIds` | Cards shown on the page |
 | `cardIdToCardCollectionCardDtoMap` | Per card: `entries[]` with `cardVariantTypeId`, `cardLanguageId`, `cardConditionId`, `cardCount` – i.e. what the user owns |
 | `cardIdToCardVariantTypeIdsMap` | Per card: the variant type IDs that exist for this card |
-| `idToCardVariantTypeDtoMap` | Variant type ID → name (e.g. `363` = "Normal Holo") and flags |
+| `idToCardVariantTypeDtoMapOfCards` (was `idToCardVariantTypeDtoMap`) | Variant type ID → name (e.g. `363` = "Normal Holo") and flags |
 | `cardIdToTcgRegionIdMap` | Per card: TCG region (`1` = International / English) |
 | `totalCardCount`, `hasMultiplePages` | Paging of card lists |
 | `userDto` | Logged-in user (used only to verify that the session is valid) |
