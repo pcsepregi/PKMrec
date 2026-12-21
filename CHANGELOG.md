@@ -6,6 +6,12 @@ Release notes shown in the app's update dialog are taken from the matching secti
 
 - Enable R8 code shrinking for a smaller APK.
 
+## 2.7.2
+
+Variant names ("Normal", "Reverse Holo"…) are shown again instead of numbers such as "#1" or "#436" after TCG Collector's maintenance.
+- If the page no longer carries the variant list where it used to, the names are looked for elsewhere on the page, then taken from a built-in list of common variants.
+- A variant that still has no name is written once to the error log (Beállítások), with the page's variant-related data, so the new page format can be fixed exactly.
+
 ## 2.7.1
 
 Japanese cards: the set code is read again, so "065/078" no longer lists every Japanese set with that number.

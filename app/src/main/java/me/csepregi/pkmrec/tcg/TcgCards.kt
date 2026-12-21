@@ -89,7 +89,7 @@ object TcgSearchParser {
         val doc = Jsoup.parse(html)
         val regions = appState.objectAt("cardIdToTcgRegionIdMap")
         val variantIds = appState.objectAt("cardIdToCardVariantTypeIdsMap")
-        val variantTypes = appState.objectAt("idToCardVariantTypeDtoMap")
+        val variantNames = VariantNames.fromAppState(appState)
         val collection = appState.objectAt("cardIdToCardCollectionCardDtoMap")
         val regionLanguages = appState.objectAt("defaultCardCollectionParametersDto").objectAt("tcgRegionIdToCardLanguageIdMap")
 
@@ -111,7 +111,7 @@ object TcgSearchParser {
                 path = link.attr("href"),
                 imageUrl = null,
                 regionId = regionId,
-                variants = variantsOf(key, variantIds, variantTypes, collection, language),
+                variants = variantsOf(key, variantIds, variantNames, appState, collection, language),
                 japanese = japanese,
             )
         }
@@ -147,7 +147,8 @@ object TcgSearchParser {
     private fun variantsOf(
         cardKey: String,
         variantIds: JsonObject?,
-        variantTypes: JsonObject?,
+        variantNames: Map<Int, String>,
+        appState: JsonObject?,
         collection: JsonObject?,
         language: Int?,
     ): List<CardVariant> {
@@ -155,8 +156,7 @@ object TcgSearchParser {
         val entries = ((collection?.get(cardKey) as? JsonObject)?.get("entries") as? JsonArray)
             ?.mapNotNull { it as? JsonObject }.orEmpty()
         return ids.map { variantId ->
-            val type = variantTypes?.get(variantId.toString()) as? JsonObject
-            val name = (type?.get("name") as? JsonPrimitive)?.content ?: "#$variantId"
+            val name = VariantNames.nameOf(variantId, variantNames, appState)
             var own = 0
             var other = 0
             entries.filter { it.int("cardVariantTypeId") == variantId }.forEach { entry ->
