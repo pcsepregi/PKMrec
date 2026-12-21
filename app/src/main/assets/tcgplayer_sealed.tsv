@@ -1,4 +1,4 @@
-# TCGplayer sealed Pokémon products (from tcgcsv.com), 2026-12-14
+# TCGplayer sealed Pokémon products (from tcgcsv.com), 2026-12-21
 # productId	groupId	set	name
 266002	2374	Miscellaneous Cards & Products	10th Movie Commemoration Set
 266001	2374	Miscellaneous Cards & Products	11th Movie Commemoration Set
@@ -137,6 +137,7 @@
 704190	24722	30th Celebration	30th Celebration Ultra-Premium Collection [Day]
 704191	24722	30th Celebration	30th Celebration Ultra-Premium Collection [Night]
 709029	24722	30th Celebration	30th Celebration Ultra-Premium Collection Case
+738951	24722	30th Celebration	30th Celebration Ultra-Premium Collection Set [Day & Night]
 680666	2374	Miscellaneous Cards & Products	Aegislash ex Box (EU Exclusive)
 690510	2282	World Championship Decks	Air Balloon - 2025 (Jose Cruz Galindo-Resendiz)
 690279	2282	World Championship Decks	Air Balloon - 2025 (Liao Fu Guan)
@@ -292,6 +293,7 @@
 696754	2282	World Championship Decks	Basic Psychic Energy - 2025 (Jose Cruz Galindo-Resendiz)
 696756	2282	World Championship Decks	Basic Psychic Energy - 2025 (Riley McKay)
 524041	23330	My First Battle	Basic Water Energy
+532091	23330	My First Battle	Basic Water Energy (Blue Border)
 175554	2278	SM - Celestial Storm	Battle Arena Deck [Mega Blastoise & Mega Charizard X]
 175553	2278	SM - Celestial Storm	Battle Arena Deck [Mega Blastoise]
 175552	2278	SM - Celestial Storm	Battle Arena Deck [Mega Charizard X]
@@ -855,6 +857,7 @@
 185244	2409	Detective Pikachu	Detective Pikachu: Collector Chest
 185243	2409	Detective Pikachu	Detective Pikachu: Greninja GX Case File
 190324	2409	Detective Pikachu	Detective Pikachu: Mewtwo GX Case File
+739020	2374	Miscellaneous Cards & Products	Diamond & Pearl Collector's Box
 228805	1430	Diamond and Pearl	Diamond & Pearl Theme Deck - "Inferno Zone"
 228806	1430	Diamond and Pearl	Diamond & Pearl Theme Deck - "Royal Frost"
 228804	1430	Diamond and Pearl	Diamond & Pearl Theme Deck - "Terra Firma"
@@ -1975,6 +1978,7 @@
 686439	2374	Miscellaneous Cards & Products	Mega Moonlit Tin Case
 131693	1919	SM - Guardians Rising	Mega Powers Collection
 100500	1534	XY - Roaring Skies	Mega Rayquaza Collection
+739092	2374	Miscellaneous Cards & Products	Mega Rayquaza ex Premium Tournament Collection
 125737	1842	XY - Evolutions	Mega Salamence EX Premium Collection
 129897	1863	SM Base Set	Mega Sharpedo EX Premium Collection
 107105	1661	XY - BREAKthrough	Mega Swampert EX Premium Collection
@@ -2384,6 +2388,7 @@
 693586	24688	Pitch Black	Pitch Black Build & Battle Box Display
 692947	24688	Pitch Black	Pitch Black Elite Trainer Box
 692948	24688	Pitch Black	Pitch Black Elite Trainer Box Case
+739399	24688	Pitch Black	Pitch Black Fun Pack
 692940	24688	Pitch Black	Pitch Black Half Booster Box
 692949	24688	Pitch Black	Pitch Black Pokemon Center Elite Trainer Box (Exclusive)
 692950	24688	Pitch Black	Pitch Black Pokemon Center Elite Trainer Box Case (Exclusive)
@@ -3438,6 +3443,8 @@
 221752	2701	Vivid Voltage	Vivid Voltage Elite Trainer Box
 278642	2701	Vivid Voltage	Vivid Voltage Elite Trainer Box Case
 230087	2701	Vivid Voltage	Vivid Voltage Premium Checklane Blister [Appletun]
+739089	2701	Vivid Voltage	Vivid Voltage Premium Checklane Blister [Chandelure Line]
+739090	2701	Vivid Voltage	Vivid Voltage Premium Checklane Blister [Luxray Line]
 230088	2701	Vivid Voltage	Vivid Voltage Premium Checklane Blister [Weezing]
 221746	2701	Vivid Voltage	Vivid Voltage Single Pack Blister [Grookey]
 221747	2701	Vivid Voltage	Vivid Voltage Single Pack Blister [Scorbunny]
@@ -3507,6 +3514,14 @@
 630692	24326	White Flare	White Flare Pokemon Center Elite Trainer Box (Exclusive) Case
 630700	24326	White Flare	White Flare Tech Sticker Collection
 206307	2374	Miscellaneous Cards & Products	White Kyurem Box
+739417	2374	Miscellaneous Cards & Products	Wonderful Waters Mini Tin [Amaura]
+739415	2374	Miscellaneous Cards & Products	Wonderful Waters Mini Tin [Dragonair]
+739419	2374	Miscellaneous Cards & Products	Wonderful Waters Mini Tin [Froakie]
+739414	2374	Miscellaneous Cards & Products	Wonderful Waters Mini Tin [Set of 5]
+739416	2374	Miscellaneous Cards & Products	Wonderful Waters Mini Tin [Slowbro]
+739420	2374	Miscellaneous Cards & Products	Wonderful Waters Mini Tin [Staryu]
+739413	2374	Miscellaneous Cards & Products	Wonderful Waters Mini Tin Display
+739412	2374	Miscellaneous Cards & Products	Wonderful Waters Mini Tin Display Case
 206311	2374	Miscellaneous Cards & Products	World of Illusions Box
 97724	1387	XY Base Set	Xerneas Figure Collection
 542096	1701	XY - BREAKpoint	XY - BREAKpoint Sleeved Booster Pack
